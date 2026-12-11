@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly vs Monthly vs Yearly Subscription Calculator: which plan is cheaper?</title>
+<meta name="description" content="Compare the weekly, monthly and yearly price of the same subscription: cost per month, cost per year, what the yearly plan saves and the number of months after which paying yearly becomes cheaper than paying monthly.">
+<link rel="canonical" href="https://ricco020.github.io/subscription-cost-calculator/weekly-monthly-yearly/">
+<style>
+:root{--ink:#14202b;--paper:#eef4f1;--acc:#0f7a5c;--warn:#c2410c;--line:#cfe0d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}
+.card{background:#fbfefc;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+label{display:block;font:600 13px monospace;text-transform:uppercase;margin-top:10px}
+input{font:600 15px monospace;padding:5px;border:2px solid var(--ink);background:#fff;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 18px}
+table{border-collapse:collapse;width:100%;font:15px monospace;margin-top:14px}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+th{font:600 12px monospace;text-transform:uppercase}
+td.n{text-align:right;white-space:nowrap}
+tr.best td{color:var(--acc);font-weight:700}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#e3f3ec}
+.app a,.back a{color:var(--acc);font-weight:700}
+#v{font:600 16px monospace}
+</style>
+</head>
+<body><main class="wrap">
+<p style="font:600 13px monospace;letter-spacing:.08em">FREE TOOL · RUNS IN YOUR BROWSER · NOTHING IS SENT</p>
+<h1>Weekly, monthly or <em>yearly</em>: which plan is cheaper?</h1>
+<p>Many apps and services sell the same plan three ways. Type the prices you see (leave a box empty if that option is not offered) and how many months you expect to keep it: the table puts every option on the same monthly and yearly scale and tells you which one costs least for your use.</p>
+<section class="card">
+<div class="grid">
+<div><label for="w">Weekly price</label><input id="w" type="number" step="0.01" min="0" value="4.99"></div>
+<div><label for="m">Monthly price</label><input id="m" type="number" step="0.01" min="0" value="9.99"></div>
+<div><label for="y">Yearly price</label><input id="y" type="number" step="0.01" min="0" value="59.99"></div>
+<div><label for="k">Months you will keep it</label><input id="k" type="number" step="1" min="1" max="60" value="12"></div>
+</div>
+<table id="t"><thead><tr><th>Plan</th><th>Per month</th><th>Per year</th><th>Paid for your months</th></tr></thead><tbody></tbody></table>
+<p id="v"></p>
+</section>
+<h2>How the comparison is calculated</h2>
+<p>Every plan is brought back to a cost per month with the same rule a subscription tracker uses: a weekly price is multiplied by 52 weeks and divided by 12 months, a yearly price is divided by 12, a monthly price stays as it is. The cost per year is that monthly figure times 12. A weekly plan at 4.99 is therefore 21.62 a month and 259.48 a year, more than four times a 59.99 yearly plan.</p>
+<p>The last column counts what you really pay for the number of months you typed, in whole payments: a monthly plan is charged once per month, a yearly plan once per started year (keeping it 13 months means two yearly payments), a weekly plan once per started week over that period (months times 52 divided by 12, rounded up). That is why a yearly plan is not always the cheaper one: if you only need a service for a few months, paying monthly and cancelling can cost less than the full year paid upfront. The break-even line gives the number of months, within one year, from which the yearly price is lower than the monthly payments: with 9.99 a month and 59.99 a year it is 7 months, so under 7 months monthly wins and from 7 to 12 months yearly wins.</p>
+<h2>Before you pick the yearly plan</h2>
+<p>A yearly plan is paid in one go and usually renews on its own a year later, at the price shown at that time. Note the renewal date the day you subscribe, and check the refund rules of the store: on Google Play, a yearly subscription you cancel keeps running until the end of the year already paid, it is not refunded pro rata.</p>
+<p class="back">Paying for several plans already? <a href="../">Add them all up with the subscription cost calculator</a>. Starting with a free trial? <a href="../free-trial-end-date/">Find the last day to cancel it</a>.</p>
+<div class="app">
+<strong>Mixing weekly, monthly and yearly plans?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.subscriptions&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dweekly-monthly-yearly">Subscription Tracker 2027</a> applies this same conversion to every plan you add and shows one monthly and one yearly total, sorts the plans by next renewal and sends a notification the day before each one. Offline, no account. The free version tracks up to 5 subscriptions, with ads. An optional paid upgrade removes ads and the limit.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const r2=x=>Math.round(x*100)/100;
+function compare(w,m,y,k){const out=[];
+if(w>0)out.push({plan:"Weekly",pm:w*52/12,py:w*52/12*12,paid:Math.ceil(k*52/12-1e-9)*w});
+if(m>0)out.push({plan:"Monthly",pm:m,py:m*12,paid:k*m});
+if(y>0)out.push({plan:"Yearly",pm:y/12,py:y,paid:Math.ceil(k/12-1e-9)*y});
+out.forEach(o=>{o.pm=r2(o.pm);o.py=r2(o.py);o.paid=r2(o.paid)});
+let best=null;out.forEach(o=>{if(!best||o.paid<best.paid)best=o});
+let be=(m>0&&y>0)?Math.floor(y/m)+1:null;if(be!==null&&be>12)be=0;
+const save=(m>0&&y>0)?Math.round((1-y/(m*12))*1000)/10:null;
+return{rows:out,best:best?best.plan:null,breakEven:be,save}}
+function calc(){const n=id=>parseFloat($(id).value)||0;const k=Math.max(1,Math.round(n("k")));const r=compare(n("w"),n("m"),n("y"),k);
+const tb=$("t").tBodies[0];tb.innerHTML="";r.rows.forEach(o=>{const tr=document.createElement("tr");if(o.plan===r.best)tr.className="best";tr.innerHTML="<td>"+o.plan+"</td><td class='n'>"+o.pm.toFixed(2)+"</td><td class='n'>"+o.py.toFixed(2)+"</td><td class='n'>"+o.paid.toFixed(2)+"</td>";tb.appendChild(tr)});
+let s=r.best?"Cheapest for "+k+" month(s): "+r.best+".":"Enter at least one price.";
+if(r.breakEven===0)s+=" At these prices the yearly plan never beats 12 monthly payments.";else if(r.breakEven!==null)s+=" The yearly plan saves "+r.save+" % against 12 monthly payments: within a year it is cheaper than paying monthly once you keep the service "+r.breakEven+" months or more.";
+$("v").textContent=s}
+["w","m","y","k"].forEach(id=>$(id).oninput=calc);
+calc();
+if(typeof module!=="undefined")module.exports={compare};
+</script>
+</body>
+</html>
