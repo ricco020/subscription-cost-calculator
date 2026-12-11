@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscription Cost Calculator: what all your subscriptions cost per month and per year (free)</title>
+<meta name="description" content="Free subscription cost calculator: list your weekly, monthly and yearly subscriptions and get the real monthly and yearly total, the next renewal date of each one and which ones cost the most over a year.">
+<link rel="canonical" href="https://ricco020.github.io/subscription-cost-calculator/">
+<style>
+:root{--ink:#14202b;--paper:#eef4f1;--acc:#0f7a5c;--warn:#c2410c;--line:#cfe0d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}
+.card{background:#fbfefc;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+input,select{font:600 15px monospace;padding:5px;border:2px solid var(--ink);background:#fff;width:100%}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+th{font:600 12px monospace;text-transform:uppercase}
+td.n{text-align:right;white-space:nowrap}
+button{font:700 14px monospace;padding:6px 12px;border:2px solid var(--ink);background:#fff;cursor:pointer}
+button.x{padding:2px 8px}
+.tot{display:flex;flex-wrap:wrap;gap:10px 40px;margin-top:14px}
+.big{font:800 34px Georgia,serif;color:var(--acc)}
+.soon{color:var(--warn);font-weight:700}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#e3f3ec}
+.app a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body><main class="wrap">
+<p style="font:600 13px monospace;letter-spacing:.08em">FREE TOOL · RUNS IN YOUR BROWSER · NOTHING IS SENT</p>
+<h1>What do my <em>subscriptions</em> really cost?</h1>
+<p>A weekly plan at 2.99 does not cost 12 a month, and a yearly plan at 59.99 is easy to forget until the day it renews. Type what you pay and how often, and get one monthly total, one yearly total and the next renewal of each line.</p>
+<section class="card">
+<table id="t"><thead><tr><th>Name</th><th>Price</th><th>Billed</th><th>Started or last paid</th><th>Per month</th><th>Per year</th><th>Next renewal</th><th></th></tr></thead><tbody></tbody></table>
+<p><button id="add" type="button">+ Add a subscription</button></p>
+<div class="tot">
+<div>Per month<br><span class="big" id="m">0</span></div>
+<div>Per year<br><span class="big" id="y">0</span></div>
+<div>Next to renew<br><strong id="nx"></strong></div>
+</div>
+</section>
+<h2>How the totals are calculated</h2>
+<p>Every line is turned into a monthly cost first. A monthly plan counts as its price. A yearly plan counts as its price divided by 12. A weekly plan counts as its price times 52 weeks, divided by 12 months: 2.99 a week is 12.96 a month and 155.48 a year, not 11.96. The yearly total is the monthly total times 12. Prices stay in whatever currency you type: the calculator does not convert.</p>
+<h2>How the next renewal is found</h2>
+<p>Enter the date you started or last paid. The calculator rolls that date forward one billing period at a time (7 days, one calendar month or one calendar year) until it reaches today or later. A monthly plan started on the 31st renews on the last day of a shorter month, and the calculator, like the app, then keeps that new day: 31 January, 28 February, 28 March. Lines renewing in 3 days or less are shown in orange: that is the moment to cancel a free trial or a plan you no longer use.</p>
+<h2>Where to look for subscriptions you forgot</h2>
+<p>Google Play lists every active store subscription under Payments and subscriptions, then Subscriptions. Your bank or card statement shows the rest: search it for the same amount coming back every week, month or year (streaming, music, cloud storage, gym, software, game passes, insurance).</p>
+<div class="app">
+<strong>Want reminders, not just a total?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.subscriptions&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dsubscription-cost">Subscription Tracker 2027</a> does the same math (weekly, monthly and yearly plans, monthly and yearly total, every line sorted by next renewal date), adds categories and a days-left gauge, and sends a notification the day before each renewal. Offline, no account, with ads and an optional paid upgrade.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PER=["weekly","monthly","yearly"];
+function monthly(price,p){return p===0?price*52/12:p===2?price/12:price}
+function addMonth(d){const y=d.getMonth()===11?d.getFullYear()+1:d.getFullYear();const m=d.getMonth()===11?0:d.getMonth()+1;const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.getDate(),last))}
+function roll(d,p){return p===0?new Date(d.getFullYear(),d.getMonth(),d.getDate()+7):p===2?new Date(d.getFullYear()+1,d.getMonth(),d.getDate()):addMonth(d)}
+function nextRenewal(anchor,p,today){let d=new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate());let i=0;while(d<today&&i<5000){d=roll(d,p);i++}return d}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const f2=v=>v.toFixed(2);
+function row(n,pr,p,a){const tr=document.createElement("tr");tr.innerHTML='<td><input class="nm" value="'+n+'"></td><td><input class="pr" type="number" step="0.01" min="0" value="'+pr+'" style="width:90px"></td><td><select class="pe">'+PER.map((x,i)=>'<option value="'+i+'"'+(i===p?" selected":"")+'>'+x+'</option>').join("")+'</select></td><td><input class="an" type="date" value="'+a+'"></td><td class="n pm"></td><td class="n py"></td><td class="n nr"></td><td><button class="x" type="button" aria-label="Remove">x</button></td>';tr.querySelector(".x").onclick=()=>{tr.remove();calc()};tr.querySelectorAll("input,select").forEach(e=>e.oninput=calc);$("t").tBodies[0].appendChild(tr)}
+function calc(){const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());let tm=0,best=null;for(const tr of $("t").tBodies[0].rows){const pr=parseFloat(tr.querySelector(".pr").value)||0;const p=+tr.querySelector(".pe").value;const m=monthly(pr,p);tm+=m;tr.querySelector(".pm").textContent=f2(m);tr.querySelector(".py").textContent=f2(m*12);const av=tr.querySelector(".an").value;const c=tr.querySelector(".nr");if(av){const [Y,M,D]=av.split("-").map(Number);const nr=nextRenewal(new Date(Y,M-1,D),p,today);const days=Math.round((nr-today)/86400000);c.textContent=iso(nr)+" ("+days+" d)";c.className="n nr"+(days<=3?" soon":"");if(!best||nr<best.d)best={d:nr,n:tr.querySelector(".nm").value||"?",days}}else{c.textContent="";c.className="n nr"}}$("m").textContent=f2(tm);$("y").textContent=f2(tm*12);$("nx").textContent=best?best.n+", "+iso(best.d)+" ("+best.days+" d)":""}
+$("add").onclick=()=>{row("",0,1,"");calc()};
+const t0=new Date();const back=k=>iso(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-k));
+row("Video streaming",15.49,1,back(28));row("Music",10.99,1,back(9));row("Cloud storage",2.99,1,back(17));row("Language app",2.99,0,back(5));row("Antivirus",59.99,2,back(300));
+calc();
+</script>
+</body>
+</html>
