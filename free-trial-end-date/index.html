@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Trial End Date Calculator: when you get charged and the last day to cancel</title>
+<meta name="description" content="Free trial end date calculator: enter the day your free trial started and its length (3, 7, 14, 30 days or one month) to get the day you will be charged, the last safe day to cancel, the next renewals and what you pay over a year if you forget.">
+<link rel="canonical" href="https://ricco020.github.io/subscription-cost-calculator/free-trial-end-date/">
+<style>
+:root{--ink:#14202b;--paper:#eef4f1;--acc:#0f7a5c;--warn:#c2410c;--line:#cfe0d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}
+.card{background:#fbfefc;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+label{display:block;font:600 13px monospace;text-transform:uppercase;margin-top:10px}
+input,select{font:600 15px monospace;padding:5px;border:2px solid var(--ink);background:#fff;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 18px}
+table{border-collapse:collapse;width:100%;font:15px monospace;margin-top:14px}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+th{font:600 12px monospace;text-transform:uppercase}
+td.n{text-align:right;white-space:nowrap}
+.tot{display:flex;flex-wrap:wrap;gap:10px 40px;margin-top:16px}
+.big{font:800 30px Georgia,serif;color:var(--acc)}
+.warn{color:var(--warn)}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#e3f3ec}
+.app a,.back a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body><main class="wrap">
+<p style="font:600 13px monospace;letter-spacing:.08em">FREE TOOL · RUNS IN YOUR BROWSER · NOTHING IS SENT</p>
+<h1>When does my <em>free trial</em> end?</h1>
+<p>A free trial turns into a paid plan on its own. Enter the day it started and how long it lasts: you get the day the first payment is taken, the last day to cancel without paying, the renewals that follow and what a forgotten trial costs over its first year.</p>
+<section class="card">
+<div class="grid">
+<div><label for="st">Trial started on</label><input id="st" type="date"></div>
+<div><label for="ln">Trial length</label><select id="ln"><option value="d3">3 days</option><option value="d7" selected>7 days</option><option value="d14">14 days</option><option value="d30">30 days</option><option value="m1">1 month</option></select></div>
+<div><label for="pr">Price after the trial</label><input id="pr" type="number" step="0.01" min="0" value="9.99"></div>
+<div><label for="pe">Billed</label><select id="pe"><option value="0">weekly</option><option value="1" selected>monthly</option><option value="2">yearly</option></select></div>
+</div>
+<div class="tot">
+<div>First payment on<br><span class="big" id="fc"></span></div>
+<div>Cancel by the end of<br><span class="big warn" id="cb"></span></div>
+<div>Paid in the first year if you forget<br><span class="big" id="yr"></span></div>
+</div>
+<p id="dl" style="font:600 15px monospace"></p>
+<table id="t"><thead><tr><th>#</th><th>Payment date</th><th>Amount</th><th>Paid so far</th></tr></thead><tbody></tbody></table>
+</section>
+<h2>How the dates are calculated</h2>
+<p>A trial of N days that starts on a given day ends N days later, and that is the day the first payment is taken: a 7-day trial started on 3 March is charged on 10 March. A one-month trial ends on the same day of the next month, or on the last day of that month when it is shorter (31 January gives 28 February, or 29 in a leap year). The last safe day to cancel is shown as the day before the first payment, because stores take the payment during the day the trial ends, not always at midnight: cancelling one day early costs nothing, since you usually keep access until the end of the trial anyway.</p>
+<p>After the first payment the plan renews every 7 days, every calendar month or every calendar year. Each renewal is counted from the day of the first payment: a monthly plan first paid on the 31st is shown on the last day of shorter months and back on the 31st when the month has one (31 January, 28 February, 31 March). The yearly figure counts every payment taken in the 365 days that start on the day of the first payment.</p>
+<h2>Where to cancel</h2>
+<p>On Android, open Google Play, tap your profile picture, then Payments and subscriptions, then Subscriptions, pick the plan and tap Cancel. A trial bought on a website or through a bank card is cancelled in your account on that website. Uninstalling an app never cancels its subscription.</p>
+<p class="back">Already paying for several plans? <a href="../">Add them all up with the subscription cost calculator</a>.</p>
+<div class="app">
+<strong>Rather get a warning than set a calendar alarm?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.subscriptions&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dfree-trial-end-date">Subscription Tracker 2027</a> keeps every plan with its renewal date, sorts them by the next one to renew and sends a notification the day before each renewal, so you can cancel a trial in time. Offline, no account. The free version tracks up to 5 subscriptions, with ads. An optional paid upgrade removes ads and the limit.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const U=(y,m,d)=>new Date(Date.UTC(y,m,d));
+function iso(d){return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
+function addMonths(d,k){const t=d.getUTCMonth()+k;const y=d.getUTCFullYear()+Math.floor(t/12),m=((t%12)+12)%12;const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return U(y,m,Math.min(d.getUTCDate(),last))}
+function nth(f,p,k){return p===0?U(f.getUTCFullYear(),f.getUTCMonth(),f.getUTCDate()+7*k):addMonths(f,p===2?12*k:k)}
+function trialEnd(s,len){return len==="m1"?addMonths(s,1):U(s.getUTCFullYear(),s.getUTCMonth(),s.getUTCDate()+parseInt(len.slice(1),10))}
+function plan(s,len,price,p){const first=trialEnd(s,len);const cancel=U(first.getUTCFullYear(),first.getUTCMonth(),first.getUTCDate()-1);const end=U(first.getUTCFullYear(),first.getUTCMonth(),first.getUTCDate()+365);const pays=[];for(let k=0;k<60;k++){const d=nth(first,p,k);if(d>=end)break;pays.push(d)}return{first,cancel,pays,year:Math.round(pays.length*price*100)/100}}
+function calc(){const v=$("st").value;if(!v)return;const [Y,M,D]=v.split("-").map(Number);const price=parseFloat($("pr").value)||0;const r=plan(U(Y,M-1,D),$("ln").value,price,+$("pe").value);$("fc").textContent=iso(r.first);$("cb").textContent=iso(r.cancel);$("yr").textContent=r.year.toFixed(2);const now=new Date();const today=U(now.getFullYear(),now.getMonth(),now.getDate());const left=Math.round((r.cancel-today)/86400000);$("dl").textContent=left>=0?left+" day(s) left to cancel without paying.":"The safe cancel day has passed: cancel now to stop the next renewal.";const tb=$("t").tBodies[0];tb.innerHTML="";r.pays.slice(0,6).forEach((d,i)=>{const tr=document.createElement("tr");tr.innerHTML="<td>"+(i+1)+"</td><td>"+iso(d)+"</td><td class='n'>"+price.toFixed(2)+"</td><td class='n'>"+((i+1)*price).toFixed(2)+"</td>";tb.appendChild(tr)})}
+["st","ln","pr","pe"].forEach(k=>$(k).oninput=calc);
+const n0=new Date();$("st").value=iso(U(n0.getFullYear(),n0.getMonth(),n0.getDate()-2));
+calc();
+if(typeof module!=="undefined")module.exports={plan,iso,U};
+</script>
+</body>
+</html>
